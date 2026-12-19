@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#00e5ff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <title>Padam's Agent // Personal Autonomous AI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="hud-bg"></div>
+  <div class="scanline"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar glass-card">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>PADAM'S AGENT <span class="ver">v3.1</span></h1>
+          <p class="subtitle">PADAM'S PERSONAL AUTONOMOUS AI</p>
+        </div>
+      </div>
+
+      <div class="persona-pills" id="personaPills"></div>
+
+      <div class="top-controls">
+        <span class="provider-badge" id="providerBadge">PROVIDER: --</span>
+        <span class="provider-badge auto-badge" id="autoCountBadge">AUTONOMY: --</span>
+        <button class="hud-btn" id="keepActiveBtn" title="Keep system awake &amp; active while away">⚡ Active: ON</button>
+        <button class="hud-btn" id="dualMonitorBtn" title="Place ORION Status on Monitor 2 &amp; Work on Monitor 1">🖥 2-Screen</button>
+        <button class="hud-btn" id="mobileBtn" title="Use on Android Phone">📱 Phone</button>
+        <button class="hud-btn" id="ttsToggleBtn" title="Toggle Voice Output">🔊 Voice: ON</button>
+      </div>
+    </header>
+
+    <!-- Stonic-Style 3-Column Bento Grid -->
+    <main class="hud-grid-3">
+      <!-- Left Column: YOUR WORLD (Rotating Globe + Telemetry + Live World/Autonomy Feed) -->
+      <aside class="left-panel glass-card">
+        <div class="card-header">
+          <span>YOUR WORLD</span>
+          <span class="pulse-live">● LIVE</span>
+        </div>
+
+        <div class="globe-wrap">
+          <canvas id="globeCanvas" width="210" height="210"></canvas>
+        </div>
+
+        <div class="telemetry-mini">
+          <div class="metric">
+            <div class="metric-row"><span>CPU</span><span id="cpuVal">--%</span></div>
+            <div class="bar"><div class="bar-fill" id="cpuBar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-row"><span>RAM</span><span id="ramVal">--%</span></div>
+            <div class="bar"><div class="bar-fill" id="ramBar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-row"><span>DISK</span><span id="diskVal">--%</span></div>
+            <div class="bar"><div class="bar-fill" id="diskBar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-row"><span>BATTERY</span><span id="batVal">--</span></div>
+            <div class="bar"><div class="bar-fill" id="batBar"></div></div>
+          </div>
+        </div>
+
+        <div class="world-feed-header">
+          <span>AUTONOMOUS ACTIVITY</span>
+          <span class="mono-dim" id="hostLabel">--</span>
+        </div>
+        <div class="activity-feed" id="activityFeed"></div>
+      </aside>
+
+      <!-- Center Column: Top (Circuit Nodes + Animated Office Character) & Bottom (Visual Hub + Workspace Tabs) -->
+      <section class="center-stack">
+        <!-- Center Top: Circuit Trace Nodes + Animated Office Character -->
+        <div class="office-stage glass-card">
+          <div class="circuit-nodes">
+            <button class="c-node node-cyan" id="memoryBtn">
+              <span class="c-icon">🧠</span><span>MEMORY</span>
+            </button>
+            <button class="c-node node-green" data-jump-tab="tabAutonomy">
+              <span class="c-icon">⚡</span><span>SKILLS</span>
+            </button>
+            <button class="c-node node-red" id="cyclePersonaBtn">
+              <span class="c-icon">👤</span><span>CHARACTER</span>
+            </button>
+            <button class="c-node node-slate" id="settingsBtn">
+              <span class="c-icon">⚙</span><span>SETTING</span>
+            </button>
+          </div>
+
+          <canvas id="circuitCanvas" width="90" height="250"></canvas>
+
+          <div class="office-viewport">
+            <div class="office-hud-overlay">
+              <span class="state-pill" id="coreState">OFFICE: STANDBY</span>
+              <span class="action-pill" id="characterActionLabel">Monitoring workstation</span>
+            </div>
+            <canvas id="officeCanvas" width="520" height="260"></canvas>
+          </div>
+        </div>
+
+        <!-- Center Bottom: Visual Hub & Working Environment Tabs -->
+        <div class="visual-hub glass-card">
+          <nav class="env-tabs">
+            <button class="env-tab active" data-tab="tabVisualHub">✦ Visual Hub</button>
+            <button class="env-tab" data-tab="tabQueue">📋 Task Queue</button>
+            <button class="env-tab" data-tab="tabAutonomy">🤖 Schedules</button>
+            <button class="env-tab" data-tab="tabSystem">⚙ Processes</button>
+            <button class="env-tab" data-tab="tabNotes">📝 Notes</button>
+          </nav>
+
+          <!-- Tab 1: Visual Hub (Isometric Hologram + Workspace Profiles) -->
+          <div class="tab-pane active" id="tabVisualHub">
+            <div class="visual-hub-grid">
+              <div class="iso-wrap">
+                <canvas id="isoCanvas" width="230" height="175"></canvas>
+              </div>
+              <div class="hub-right">
+                <h3>What do you want to automate?</h3>
+                <p class="mono-dim">Command your office agent or switch working environments:</p>
+                <div class="quick-grid">
+                  <button class="q-btn profile-btn" data-profile="deep_work">⚡ Deep Work</button>
+                  <button class="q-btn profile-btn" data-profile="research">🔬 Research</button>
+                  <button class="q-btn profile-btn" data-profile="chill">🎧 Chill Mode</button>
+                  <button class="q-btn profile-btn" data-profile="maintenance">🛡 Maintenance</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Autonomous Task Queue (Batch List) -->
+          <div class="tab-pane" id="tabQueue">
+            <div class="queue-input-box">
+              <textarea
+                id="queueTextarea"
+                rows="4"
+                placeholder="Paste a list of tasks (one per line, numbered, or - [ ] checklist). The agent will run them automatically in your absence and save all outputs..."
+              ></textarea>
+              <div class="queue-actions-row">
+                <button type="button" class="hud-btn small" id="loadSampleQueueBtn">📄 Load Sample Template</button>
+                <button type="button" class="hud-btn small" id="clearQueueBtn">🗑 Clear Completed</button>
+                <button type="button" class="send-btn" id="enqueueBtn">▶ Add &amp; Run in Absence</button>
+              </div>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+          </div>
+
+          <!-- Tab 3: Autonomous Schedules -->
+          <div class="tab-pane" id="tabAutonomy">
+            <form class="auto-create-form" id="autoCreateForm">
+              <input type="text" id="autoName" placeholder="Task name..." required />
+              <select id="autoKind">
+                <option value="prompt">AI Prompt (Recurring)</option>
+                <option value="one_shot">AI Prompt (One-Shot)</option>
+                <option value="health_check">Health Sentinel</option>
+                <option value="battery_guard">Battery Guardian</option>
+                <option value="organize_downloads">Downloads Organizer</option>
+                <option value="daily_briefing">Daily Briefing</option>
+              </select>
+              <input type="number" id="autoInterval" value="30" min="1" max="1440" title="Interval (minutes)" />
+              <input type="text" id="autoPayload" placeholder="Instruction for agent..." />
+              <label class="checkbox-row small-check">
+                <input type="checkbox" id="autoNotify" /> Alert
+              </label>
+              <button type="submit" class="send-btn">+ Add</button>
+            </form>
+            <div class="auto-list" id="autoList"></div>
+          </div>
+
+          <!-- Tab 3: System & Processes -->
+          <div class="tab-pane" id="tabSystem">
+            <div class="quick-os-strip">
+              <button class="q-btn" data-tool="open_application" data-args='{"app_name":"terminal"}'>Terminal</button>
+              <button class="q-btn" data-tool="open_application" data-args='{"app_name":"explorer"}'>Files</button>
+              <button class="q-btn" data-tool="gui_automation" data-args='{"action":"screenshot"}'>📸 Screenshot</button>
+              <button class="q-btn" data-tool="media_control" data-args='{"action":"play_pause"}'>⏯ Media</button>
+              <button class="q-btn" data-tool="media_control" data-args='{"action":"volume_down"}'>🔉 Vol -</button>
+              <button class="q-btn" data-tool="media_control" data-args='{"action":"volume_up"}'>🔊 Vol +</button>
+              <button class="hud-btn small" id="refreshProcBtn">↻ Refresh</button>
+            </div>
+            <div class="proc-table-wrap">
+              <table class="proc-table">
+                <thead><tr><th>Process</th><th>PID</th><th>RAM</th></tr></thead>
+                <tbody id="procTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 4: Notes & Briefings -->
+          <div class="tab-pane" id="tabNotes">
+            <div class="notes-layout">
+              <div class="notes-sidebar" id="notesList"></div>
+              <div class="notes-editor">
+                <div class="inline-form">
+                  <input type="text" id="noteFilename" value="quick_note.md" />
+                  <button class="send-btn" id="saveNoteBtn" type="button">Save</button>
+                </div>
+                <textarea id="noteContent" placeholder="Notes & autonomous briefings..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: VOICE & COMMAND CHAT -->
+      <section class="right-panel glass-card">
+        <div class="card-header">
+          <span>VOICE &amp; COMMAND</span>
+          <div class="voice-mini-btns">
+            <button class="hud-btn small wake-btn" id="wakeToggleBtn">👂 Hands-Free: OFF</button>
+            <button class="hud-btn small" id="clearChatBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="chat-stream" id="chatStream"></div>
+
+        <div class="suggestions">
+          <button class="chip" data-prompt="System health">System health</button>
+          <button class="chip" data-prompt="Take a screenshot">Screenshot</button>
+          <button class="chip" data-prompt="What is using my RAM?">Top processes</button>
+          <button class="chip" data-prompt="In my absence every 30 minutes check system health">Schedule task</button>
+        </div>
+
+        <form class="chat-input-row" id="chatForm">
+          <button type="button" class="mic-icon-btn" id="micBtn" title="Speak Command">🎙</button>
+          <input type="text" id="chatInput" placeholder="Type to Stonic Voice..." autocomplete="off" />
+          <button type="submit" class="send-btn">↑</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Android / Mobile Connect Modal -->
+  <div class="modal-backdrop hidden" id="mobileModal">
+    <div class="modal glass-card">
+      <div class="card-header">
+        <span>📱 USE STONIC CORE ON ANDROID PHONE</span>
+        <button class="hud-btn small" data-close="mobileModal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Open this URL in <strong>Chrome on your Android phone</strong> (connected to the same Wi-Fi) to control your laptop, see the live office animation, and install it as an Android app:
+      </p>
+      <div class="inline-form">
+        <input type="text" id="mobileUrlInput" readonly />
+        <button type="button" class="send-btn" id="copyMobileUrlBtn">Copy URL</button>
+      </div>
+      <div class="android-steps">
+        <div><strong>1.</strong> Connect your Android phone to the same Wi-Fi as this PC.</div>
+        <div><strong>2.</strong> Open the URL above in Android Chrome.</div>
+        <div><strong>3.</strong> Tap Chrome menu <strong>⋮ → Add to Home screen / Install app</strong> to run Stonic Core full-screen like a native Android app.</div>
+        <div class="mono-dim" style="margin-top:6px;">Tip: If Windows Firewall blocks the connection, allow Python on Private Networks.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory Modal -->
+  <div class="modal-backdrop hidden" id="memoryModal">
+    <div class="modal glass-card">
+      <div class="card-header">
+        <span>LONG-TERM MEMORY VAULT</span>
+        <button class="hud-btn small" data-close="memoryModal">✕</button>
+      </div>
+      <form class="inline-form" id="addMemoryForm">
+        <input type="text" id="newFactInput" placeholder="Add a fact (e.g., My favorite editor is VS Code)" />
+        <button type="submit" class="send-btn">Save</button>
+      </form>
+      <div class="memory-list" id="memoryList"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal glass-card">
+      <div class="card-header">
+        <span>AGENT ENGINE SETTINGS</span>
+        <button class="hud-btn small" data-close="settingsModal">✕</button>
+      </div>
+      <form class="settings-form" id="settingsForm">
+        <label>Your Name <input type="text" id="setUserName" /></label>
+        <label>LLM Provider
+          <select id="setProvider">
+            <option value="auto">Auto (Gemini → OpenAI → Ollama → Local)</option>
+            <option value="ollama">Ollama (Local)</option>
+            <option value="openai">OpenAI / Compatible</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="local_only">Local Command Mode Only</option>
+          </select>
+        </label>
+        <div class="form-row-2">
+          <label>Ollama URL <input type="text" id="setOllamaUrl" /></label>
+          <label>Ollama Model <input type="text" id="setOllamaModel" /></label>
+        </div>
+        <div class="form-row-2">
+          <label>OpenAI API Key <input type="password" id="setOpenaiKey" placeholder="sk-..." /></label>
+          <label>OpenAI Model <input type="text" id="setOpenaiModel" /></label>
+        </div>
+        <div class="form-row-2">
+          <label>Gemini API Key <input type="password" id="setGeminiKey" placeholder="AIza..." /></label>
+          <label>Gemini Model <input type="text" id="setGeminiModel" /></label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="setAllowShell" /> Allow PowerShell command execution tool
+        </label>
+        <div class="modal-footer">
+          <button type="submit" class="send-btn">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

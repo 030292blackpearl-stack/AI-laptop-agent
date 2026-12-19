@@ -1,0 +1,9 @@
+# Stonic Core — Sample Autonomous Task List Template
+# Paste this into the "📋 Task Queue" tab (or send via POST /api/queue).
+# Lines starting with # are ignored. Supports numbered lists, "- [ ] " checklists, or plain lines.
+
+1. Check system health and battery status
+2. What is using my RAM?
+3. Run Get-ChildItem $HOME\Desktop -Name | Select-Object -First 10
+4. Take a screenshot
+5. Take a note: Absence batch run completed successfully.
